@@ -73,10 +73,10 @@
 ###
 
 <div align="left">
-  <img src="https://nirzak-streak-stats.vercel.app/?user=AndyXeCM&amp;theme=dark&amp;hide_border=false" alt="">
-  <img src="https://github-readme-stats.vercel.app/api?username=AndyXeCM&amp;theme=dark&amp;hide_border=false&amp;include_all_commits=false&amp;count_private=false" alt="">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=AndyXeCM&amp;theme=dark&amp;hide_border=false&amp;include_all_commits=false&amp;count_private=false&amp;layout=compact" alt="">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=AndyXeCM&radius=16&theme=redical&area=true&order=5&custom_title=Activity%20(Real)&hide_border=true&hide_title=false" height="300" alt="activity-graph graph"  />
+  <img src="https://nirzak-streak-stats.vercel.app/?user=Aoody743&amp;theme=dark&amp;hide_border=false" alt="">
+  <img src="https://github-readme-stats.vercel.app/api?username=Aoody743&amp;theme=dark&amp;hide_border=false&amp;include_all_commits=false&amp;count_private=false" alt="">
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Aoody743&amp;theme=dark&amp;hide_border=false&amp;include_all_commits=false&amp;count_private=false&amp;layout=compact" alt="">
+  <img src="https://github-readme-activity-graph.vercel.app/graph?username=Aoody743&radius=16&theme=redical&area=true&order=5&custom_title=Activity%20(Real)&hide_border=true&hide_title=false" height="300" alt="activity-graph graph"  />
 </div>
   <img src="https://github-contributor-stats.vercel.app/api?username=Aoody743&amp;limit=5&amp;theme=swift&amp;combine_all_yearly_contributions=true" alt="">
 
