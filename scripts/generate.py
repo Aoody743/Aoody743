@@ -320,6 +320,20 @@ def icon(key, x, y, size, color=None, knock=None):
             f'fill="{color}" color="{color}" fill-rule="{i["rule"]}">{body}</svg>')
 
 
+def icon_line(key, x, y, size, color=None, px=1.4, opacity=1.0):
+    """Stroke icon with its line weight set to `px` screen pixels, to match the drawn devices."""
+    color = color or T["ink"]
+    i = icon_src(key)
+    vbw = float(i["viewBox"].split()[2])
+    sw = px * vbw / size
+    body = re.sub(r'stroke-width="[^"]*"', f'stroke-width="{sw:.2f}"', i["body"])
+    if "stroke-width" not in body:
+        body = f'<g stroke-width="{sw:.2f}">{body}</g>'
+    op = f' opacity="{opacity}"' if opacity < 1 else ""
+    return (f'<svg x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" viewBox="{i["viewBox"]}" '
+            f'fill="none" color="{color}"{op}>{body}</svg>')
+
+
 # ---- device line art (112 x 64 box) ---------------------------------------------------------
 def device(name, x, y):
     ink, acc, fa = T["ink"], T["accent"], T["faint"]
@@ -345,46 +359,10 @@ def device(name, x, y):
              f'<circle cx="57.5" cy="9.5" r="1" fill="{ink}"/><circle cx="63" cy="9.5" r="1.5" {thin}/>'
              f'<path d="M71.2 18v8M40.8 16v4M40.8 23v6" stroke="{ink}" stroke-width="1.6" stroke-linecap="round"/>'
              f'<path d="M53.5 37.5c0-2.6 1.6-3.6 2.5-3.6s1 .5 1.6.5 1.2-.6 2.2-.4" {thin}/>')
-    elif name == "watch":
-        ticks = "".join(
-            f'<line x1="{56+15.5*math.cos(i*math.pi/6):.2f}" y1="{32+15.5*math.sin(i*math.pi/6):.2f}" '
-            f'x2="{56+(13.3 if i%3==0 else 14.3)*math.cos(i*math.pi/6):.2f}" y2="{32+(13.3 if i%3==0 else 14.3)*math.sin(i*math.pi/6):.2f}" '
-            f'stroke="{ink if i%3==0 else fa}" stroke-width="{1.4 if i%3==0 else 1}"/>' for i in range(12))
-        a = (f'<path d="M46 12.5 48 1h16l2 11.5M46 51.5 48 63h16l2-11.5" {s}/>'
-             f'<path d="M50 4h12M50 60h12" {thin}/>'
-             f'<rect x="76.5" y="24" width="3.5" height="6" rx="1" {s}/><rect x="76.5" y="34" width="3.5" height="6" rx="1" {s}/>'
-             f'<circle cx="56" cy="32" r="21.5" {s}/><circle cx="56" cy="32" r="18" {thin}/>' + ticks +
-             f'<path d="M56 32V20.5M56 32l7.5 4.5" stroke="{ink}" stroke-width="1.6" stroke-linecap="round"/>'
-             f'<path d="M56 32l-6 6" stroke="{acc}" stroke-width="1" stroke-linecap="round"/>'
-             f'<circle cx="56" cy="32" r="1.5" fill="{acc}"/>')
-    elif name == "buds":
-        knurl = "".join(
-            f'<line x1="{72+7*math.cos(i*math.pi/10):.2f}" y1="{44+7*math.sin(i*math.pi/10):.2f}" '
-            f'x2="{72+8.6*math.cos(i*math.pi/10):.2f}" y2="{44+8.6*math.sin(i*math.pi/10):.2f}" stroke="{fa}" stroke-width=".9"/>'
-            for i in range(20))
-        a = (f'<rect x="28" y="8" width="56" height="50" rx="13" {s}/>'
-             f'<path d="M28.6 22h54.8" {s}/>'
-             f'<circle cx="72" cy="44" r="8.8" {s}/>' + knurl +
-             f'<circle cx="72" cy="44" r="4.6" {thin}/><circle cx="72" cy="44" r="1.4" fill="{acc}"/>'
-             f'<circle cx="38" cy="15" r="1.2" fill="{acc}"/>'
-             f'<path d="M36 34a5 5 0 0 1 10 0v4h-10Z" {thin}/><path d="M41 38v12" {thin}/>'
-             f'<path d="M5 36a6 6 0 0 1 12 0c0 3-2 4.5-4 5v13a2 2 0 0 1-4 0V41c-2-.5-4-2-4-5Z" {s}/>'
-             f'<path d="M107 36a6 6 0 0 0-12 0c0 3 2 4.5 4 5v13a2 2 0 0 0 4 0V41c2-.5 4-2 4-5Z" {s}/>')
-    else:  # camera: Nikon Zf, retro body, top dials, prism
-        hatch = "".join(f'<line x1="{x_}" y1="31" x2="{x_-4}" y2="51" stroke="{fa}" stroke-width=".6" stroke-opacity=".7"/>'
-                        for x_ in range(13, 108, 5))
-        a = (f'<path d="M44 21 47.5 9h17L68 21" {s}/>'
-             f'<rect x="51" y="12.5" width="10" height="4" rx="1" {thin}/>'
-             f'<rect x="13" y="14" width="15" height="7" rx="1" {s}/>'
-             f'<path d="M16 14v7M19 14v7M22 14v7M25 14v7" {thin}/>'
-             f'<rect x="76" y="13" width="16" height="8" rx="1" {s}/>'
-             f'<path d="M79 13v8M82 13v8M85 13v8M88 13v8" {thin}/>'
-             f'<rect x="95" y="16" width="8" height="5" rx="1" {s}/><circle cx="84" cy="10.5" r="2" {s}/>'
-             f'<rect x="6" y="21" width="100" height="36" rx="3" {s}/>'
-             f'<path d="M6.7 31h98.6M6.7 51h98.6" {thin}/>' + hatch +
-             f'<circle cx="56" cy="41" r="16" fill="{T["tile"]}" stroke="{ink}" stroke-width="1.4"/>'
-             f'<circle cx="56" cy="41" r="12" {s}/><circle cx="56" cy="41" r="7" {thin}/>'
-             f'<path d="M51.5 37.5a6 6 0 0 1 5-3" stroke="{acc}" stroke-width="1.2" fill="none" stroke-linecap="round"/>')
+    else:  # watch / buds / camera: real icons at the same line weight, centred in the box
+        key = {"watch": "solar:watch-round-linear", "buds": "uix:earbuds-case-open",
+               "camera": "iconoven:film-camera"}[name]
+        return icon_line(key, x + 22, y - 4, 70, ink, 1.4)
     return f'<g transform="translate({x:.1f} {y:.1f})">{a}</g>'
 
 
@@ -584,41 +562,85 @@ MORSE = {"A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
 NATO = {"B": "BRAVO", "G": "GOLF", "7": "SEVEN", "O": "OSCAR", "W": "WHISKEY"}
 
 
+def clip_tile(doc, x, y, w, h):
+    _clip[0] += 1
+    cid = f"lc{_clip[0]}"
+    doc += f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{14 if nature() else 0}"/></clipPath>'
+    return cid
+
+
 def sec_lic(doc, y):
-    th = 150
+    th = 156
     h = HEAD + th + PAD
     panel(doc, X0, y, IW, h, "05", "lic", "2 issued")
     (lx, lw), (rx, rw) = cols(2, CX, CW, 8)
     ty = y + HEAD
-    # PADI Open Water Diver
+    sea, acc = T["accent2"], T["accent"]
+
+    # PADI Open Water Diver: a small underwater scene behind the card
     doc += tile(lx, ty, lw, th)
-    doc += icon("mdi:diving-scuba-flag", lx + 18, ty + 18, 26, T["accent"])
+    cid = clip_tile(doc, lx, ty, lw, th)
+    sy = ty + 64   # sea surface
+    gid = f"sea{_clip[0]}"
+    doc += (f'<linearGradient id="{gid}" x1="0" x2="0" y1="0" y2="1">'
+            f'<stop offset="0" stop-color="{sea}" stop-opacity=".06"/>'
+            f'<stop offset="1" stop-color="{sea}" stop-opacity=".24"/></linearGradient>')
+    wave = "".join(f'{"M" if i == 0 else "L"}{lx + i*lw/60:.1f} {sy + 2.4*math.sin(i/60*math.pi*7):.1f}'
+                   for i in range(61))
+    g = f'<g clip-path="url(#{cid})">'
+    g += f'<path d="{wave} L{lx+lw} {ty+th} L{lx} {ty+th}Z" fill="url(#{gid})"/>'
+    for fx, fw in ((.5, 22), (.64, 14), (.79, 28)):   # light rays
+        x0 = lx + lw * fx
+        g += f'<path d="M{x0:.1f} {sy}h{fw}l{fw*.9:.1f} {th}h-{fw*1.6:.1f}Z" fill="{sea}" fill-opacity=".07"/>'
+    g += f'<path d="{wave}" fill="none" stroke="{sea}" stroke-width="1.3"/>'
+    g += icon_line("iconoven:fish", lx + lw - 160, sy + 12, 28, sea, 1.3, .85)
+    g += (f'<g transform="translate({lx + lw - 128:.1f} {sy + 40}) scale(-1 1)">'
+          + icon_line("iconoven:fish", 0, 0, 17, sea, 1.1, .6) + '</g>')
+    g += icon_line("lucide:bubbles", lx + lw - 124, sy - 10, 18, sea, 1.1, .7)
+    g += icon_line("lucide:bubbles", lx + lw - 96, sy + 22, 12, sea, 1, .5)
+    g += icon_line("iconoven:coral", lx + lw - 66, ty + th - 54, 52, acc, 1.4, .8)
+    g += icon_line("iconoven:coral-reef", lx + lw - 116, ty + th - 40, 38, acc, 1.2, .55)
+    g += '</g>'
+    doc += g
+    doc += icon("mdi:diving-scuba-flag", lx + 18, ty + 18, 26, acc)
     doc += label(doc, lx + 56, ty + 26, "PADI · scuba")
     doc += text(doc, lx + 56, ty + 47, "Open Water Diver", 18, "med")
-    gx, gw, gy = lx + 18, lw - 36, ty + 100
-    wave = "".join(f'{"M" if i == 0 else "L"}{gx + i*gw/48:.1f} {gy - 22 + 2.2*math.sin(i/48*math.pi*6):.1f}' for i in range(49))
-    doc += f'<path d="{wave}" fill="none" stroke="{T["accent2"]}" stroke-width="1.3"/>'
-    doc += rect(gx, gy - 6, gw, 6, T["line"], None, 3 if nature() else 0)
-    doc += rect(gx, gy - 6, gw, 6, T["accent"], None, 3 if nature() else 0)
-    for m in range(0, 19, 3):
+    gx, gw, gy = lx + 18, lw * .44, ty + 112
+    doc += rect(gx, gy - 6, gw, 6, acc, None, 3 if nature() else 0)
+    for m in range(0, 19, 6):
         tx = gx + gw * m / 18
         doc += f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="{gy+3}" y2="{gy+7}" stroke="{T["faint"]}"/>'
-        doc += text(doc, tx, gy + 19, f"{m} m", 8.5, "mono", T["muted"], "middle" if 0 < m < 18 else ("start" if m == 0 else "end"))
-    doc += label(doc, gx, ty + th - 14, "Depth limit 18 m · open water")
-    # Amateur radio
+        doc += text(doc, tx, gy + 19, f"{m} m", 8.5, "mono", T["muted"],
+                    "start" if m == 0 else ("end" if m == 18 else "middle"))
+    doc += label(doc, gx, ty + th - 12, "Depth limit 18 m · open water")
+
+    # Amateur radio: signal rings from a tower over a dot grid
     doc += tile(rx, ty, rw, th)
-    doc += icon("tabler:antenna", rx + 18, ty + 18, 26, T["accent"])
+    cid = clip_tile(doc, rx, ty, rw, th)
+    tx0, ty0 = rx + rw - 62, ty + 66
+    g = f'<g clip-path="url(#{cid})">'
+    g += "".join(f'<circle cx="{px_}" cy="{py_}" r=".9" fill="{T["faint"]}" fill-opacity=".6"/>'
+                 for px_ in range(int(rx + rw * .42), int(rx + rw), 12) for py_ in range(int(ty + 8), int(ty + th), 12))
+    for k, r in enumerate((30, 48, 68, 90, 114, 140)):
+        dash = ' stroke-dasharray="2 4"' if k % 2 else ""
+        g += (f'<circle cx="{tx0}" cy="{ty0}" r="{r}" fill="none" stroke="{sea}" '
+              f'stroke-opacity="{.6 - k*.08:.2f}" stroke-width="1.2"{dash}/>')
+    g += rect(tx0 - 24, ty0 - 24, 48, 48, T["tile"], None, 24)
+    g += icon_line("lucide:radio-tower", tx0 - 20, ty0 - 20, 40, acc, 1.5)
+    g += '</g>'
+    doc += g
+    doc += icon("tabler:antenna", rx + 18, ty + 18, 26, acc)
     doc += label(doc, rx + 56, ty + 26, "Amateur radio · callsign")
     doc += text(doc, rx + 56, ty + 50, CALLSIGN, 24, "display", ls=1.5)
-    mx, my = rx + 18, ty + 97
+    mx, my = rx + 18, ty + 104
     unit = 3.1
     for ch in CALLSIGN:
         for sym in MORSE[ch]:
             ln = unit * (3 if sym == "-" else 1)
-            doc += rect(mx, my - 3, ln, 5, T["accent"], None, 2.5 if nature() else 0)
+            doc += rect(mx, my - 3, ln, 5, acc, None, 2.5 if nature() else 0)
             mx += ln + unit
         mx += unit * 2.2
-    doc += label(doc, rx + 18, ty + th - 14, " ".join(NATO[c].capitalize() for c in CALLSIGN))
+    doc += label(doc, rx + 18, ty + th - 12, " ".join(NATO[c].capitalize() for c in CALLSIGN))
     return h
 
 
