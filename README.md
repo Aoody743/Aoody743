@@ -1,12 +1,29 @@
 <div align="center">
 
-<img src="assets/hero.svg" width="100%" alt="Hi, I'm Aoody" />
+<img src="assets/hero-tech.svg" width="100%" alt="743 World Profile. Inspire Endless." />
 
-<a href="https://x.com/AoodyConcorde"><img src="assets/social-x.svg" width="20%" alt="X" /></a><a href="https://youtube.com/@AoodyConcorde"><img src="assets/social-youtube.svg" width="20%" alt="YouTube" /></a><a href="https://aoodyconcorde.com"><img src="assets/social-web.svg" width="20%" alt="Website" /></a><a href="https://github.com/Aoody743"><img src="assets/social-github.svg" width="20%" alt="GitHub" /></a><a href="mailto:andyxecm@gmail.com"><img src="assets/social-mail.svg" width="20%" alt="Mail" /></a>
+<a href="https://x.com/AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-x-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-x-tech-light.svg" /><img src="assets/social-x-tech-light.svg" width="20%" alt="X" /></picture></a><a href="https://youtube.com/@AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-youtube-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-youtube-tech-light.svg" /><img src="assets/social-youtube-tech-light.svg" width="20%" alt="YouTube" /></picture></a><a href="https://aoodyconcor.de"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-web-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-web-tech-light.svg" /><img src="assets/social-web-tech-light.svg" width="20%" alt="Website" /></picture></a><a href="https://github.com/Aoody743"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-github-tech-light.svg" /><img src="assets/social-github-tech-light.svg" width="20%" alt="GitHub" /></picture></a><a href="mailto:743@743.world"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-mail-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-mail-tech-light.svg" /><img src="assets/social-mail-tech-light.svg" width="20%" alt="Mail" /></picture></a>
 
-<img src="assets/dashboard.svg" width="100%" alt="Stats, tech stack, AI subscriptions, hardware, activity, languages and profile" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-tech-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/dashboard-tech-light.svg" /><img src="assets/dashboard-tech-light.svg" width="100%" alt="Stats, tech stack, AI subscriptions, gear, licenses, activity, languages and profile" /></picture>
 
 </div>
+
+<details>
+<summary><b>Nature edition · same profile, softer style</b></summary>
+
+<br />
+
+<div align="center">
+
+<img src="assets/hero-nature.svg" width="100%" alt="743 World Profile. Inspire Endless." />
+
+<a href="https://x.com/AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-x-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-x-nature-light.svg" /><img src="assets/social-x-nature-light.svg" width="20%" alt="X" /></picture></a><a href="https://youtube.com/@AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-youtube-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-youtube-nature-light.svg" /><img src="assets/social-youtube-nature-light.svg" width="20%" alt="YouTube" /></picture></a><a href="https://aoodyconcor.de"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-web-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-web-nature-light.svg" /><img src="assets/social-web-nature-light.svg" width="20%" alt="Website" /></picture></a><a href="https://github.com/Aoody743"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-github-nature-light.svg" /><img src="assets/social-github-nature-light.svg" width="20%" alt="GitHub" /></picture></a><a href="mailto:743@743.world"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-mail-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/social-mail-nature-light.svg" /><img src="assets/social-mail-nature-light.svg" width="20%" alt="Mail" /></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-nature-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="assets/dashboard-nature-light.svg" /><img src="assets/dashboard-nature-light.svg" width="100%" alt="Stats, tech stack, AI subscriptions, gear, licenses, activity, languages and profile" /></picture>
+
+</div>
+
+</details>
 
 <details>
 <summary><b>Archive · original profile (v1)</b></summary>
