@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 from html import escape
 
 USER = os.environ.get("PROFILE_USER", "Aoody743")
-FAMILY = os.environ.get("PROFILE_FAMILY", "tech")
+FAMILY = os.environ.get("PROFILE_FAMILY", "nature")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "assets")
 SRC = os.path.join(OUT, "src")
@@ -434,8 +434,7 @@ def panel(doc, x, y, w, h, idx, sec, meta=""):
         doc += icon(nat_icon, x + PAD + 5, y + 20, 14, T["accent"])
         doc += text(doc, x + PAD + 34, y + 32, nat_t, 14, "med")
         if meta:
-            doc += text(doc, x + w - PAD, y + 31, meta.capitalize() if meta.isupper() else meta, 10.5, "reg",
-                        T["muted"], "end")
+            doc += text(doc, x + w - PAD, y + 31, meta, 10.5, "reg", T["muted"], "end")
         return
     doc += rect(x + .5, y + .5, w - 1, h - 1, T["card"], T["line"])
     doc += brackets(x, y, w, h, T["accent"])
@@ -443,7 +442,7 @@ def panel(doc, x, y, w, h, idx, sec, meta=""):
     doc += rect(x + PAD + 23, y + 18, 1, 11, T["line"])
     doc += text(doc, x + PAD + 32, y + 27, tech_t, 11, "med", ls=1.6)
     if meta:
-        doc += text(doc, x + w - PAD, y + 27, meta, 9.5, "mono", T["muted"], "end", ls=.6)
+        doc += text(doc, x + w - PAD, y + 27, meta.upper(), 9.5, "mono", T["muted"], "end", ls=.6)
     doc += f'<line x1="{x+PAD}" x2="{x+w-PAD}" y1="{y+42.5}" y2="{y+42.5}" stroke="{T["line"]}"/>'
 
 
@@ -467,7 +466,7 @@ def cols(n, x, w, gap=8):
 def label(doc, x, y, s, fill=None, anchor="start", size=9.5):
     """Small caption: mono caps in tech, sentence case in nature."""
     if nature():
-        return text(doc, x, y, s.capitalize() if s.isupper() else s, size + 1.5, "reg", fill or T["muted"], anchor)
+        return text(doc, x, y, s, size + 1.5, "reg", fill or T["muted"], anchor)
     return text(doc, x, y, s.upper(), size, "mono", fill or T["muted"], anchor, ls=.5)
 
 
@@ -493,7 +492,7 @@ def chip(doc, x, y, s, solid=True):
 # ---- sections -----------------------------------------------------------------------------------
 def sec_stats(doc, y, d):
     h = HEAD + 160 + PAD
-    panel(doc, X0, y, IW, h, "01", "stats", "GITHUB · PUBLIC")
+    panel(doc, X0, y, IW, h, "01", "stats", "GitHub · public")
     top = y + HEAD
     rw = 196
     doc += tile(CX, top, rw, 160)
@@ -509,10 +508,10 @@ def sec_stats(doc, y, d):
             doc += (f'<line x1="{gx+(r+8)*math.cos(a):.1f}" y1="{gy+(r+8)*math.sin(a):.1f}" '
                     f'x2="{gx+(r+11)*math.cos(a):.1f}" y2="{gy+(r+11)*math.sin(a):.1f}" stroke="{T["faint"]}"/>')
     doc += text(doc, gx, gy + 12, DISPLAY_GRADE, 34, "display", anchor="middle")
-    doc += label(doc, gx, top + 146, "RANK · TOP 1%", anchor="middle")
+    doc += label(doc, gx, top + 146, "Rank · top 1%", anchor="middle")
     mx, mw = CX + rw + 8, CW - rw - 8
-    items = [("COMMITS · 1Y", d["commits"]), ("PULL REQUESTS", d["prs"]), ("STARS EARNED", d["stars"]),
-             ("PUBLIC REPOS", d["repos"]), ("FOLLOWERS", d["followers"]), ("ISSUES", d["issues"])]
+    items = [("Commits · 1Y", d["commits"]), ("Pull requests", d["prs"]), ("Stars earned", d["stars"]),
+             ("Public repos", d["repos"]), ("Followers", d["followers"]), ("Issues", d["issues"])]
     for i, (lab, val) in enumerate(items):
         x, w = cols(3, mx, mw)[i % 3]
         ty = top + (i // 3) * 84
@@ -527,7 +526,7 @@ def sec_stats(doc, y, d):
 def sec_stack(doc, y):
     rows, th = math.ceil(len(STACK) / 8), 84
     h = HEAD + rows * th + (rows - 1) * 8 + PAD
-    panel(doc, X0, y, IW, h, "02", "stack", f"{len(STACK)} MODULES")
+    panel(doc, X0, y, IW, h, "02", "stack", f"{len(STACK)} modules")
     for i, (key, name) in enumerate(STACK):
         x, w = cols(8, CX, CW)[i % 8]
         ty = y + HEAD + (i // 8) * (th + 8)
@@ -540,14 +539,14 @@ def sec_stack(doc, y):
 def sec_ai(doc, y):
     th = 136
     h = HEAD + th + PAD
-    panel(doc, X0, y, IW, h, "03", "ai", f"{len(AI)} ACTIVE")
+    panel(doc, X0, y, IW, h, "03", "ai", f"{len(AI)} active")
     for (key, name, vendor, chips), (x, w) in zip(AI, cols(len(AI), CX, CW)):
         ty = y + HEAD
         doc += tile(x, ty, w, th)
         doc += icon(key, x + 18, ty + 18, 30)
         doc += f'<circle cx="{x+w-18:.1f}" cy="{ty+21}" r="3" fill="{T["accent2"]}"/>'
         doc += text(doc, x + 18, ty + 76, name, 16, "med")
-        doc += label(doc, x + 18, ty + 92, vendor.upper())
+        doc += label(doc, x + 18, ty + 92, vendor)
         cx_ = x + 18
         for c in chips:
             o, cw_ = chip(doc, cx_, ty + th - 32, c.lstrip("~"), solid=not c.startswith("~"))
@@ -559,14 +558,14 @@ def sec_ai(doc, y):
 def sec_gear(doc, y):
     th = 112
     h = HEAD + 2 * th + 8 + PAD
-    panel(doc, X0, y, IW, h, "04", "gear", f"{len(DEVICES)} DEVICES")
+    panel(doc, X0, y, IW, h, "04", "gear", f"{len(DEVICES)} devices")
     for i, (art, brand, name, spec, kind) in enumerate(DEVICES):
         x, w = cols(3, CX, CW)[i % 3]
         ty = y + HEAD + (i // 3) * (th + 8)
         doc += tile(x, ty, w, th)
         doc += device(art, x + 12, ty + 24)
         tx = x + 136
-        doc += label(doc, tx, ty + 34, kind.upper())
+        doc += label(doc, tx, ty + 34, kind)
         doc += text(doc, tx, ty + 60, name, 14.5 if len(name) < 13 else 13.5, "med")
         doc += text(doc, tx, ty + 79, spec, 11, "med", T["accent"])
         if brand.startswith("text:"):
@@ -588,13 +587,13 @@ NATO = {"B": "BRAVO", "G": "GOLF", "7": "SEVEN", "O": "OSCAR", "W": "WHISKEY"}
 def sec_lic(doc, y):
     th = 150
     h = HEAD + th + PAD
-    panel(doc, X0, y, IW, h, "05", "lic", "2 ISSUED")
+    panel(doc, X0, y, IW, h, "05", "lic", "2 issued")
     (lx, lw), (rx, rw) = cols(2, CX, CW, 8)
     ty = y + HEAD
     # PADI Open Water Diver
     doc += tile(lx, ty, lw, th)
     doc += icon("mdi:diving-scuba-flag", lx + 18, ty + 18, 26, T["accent"])
-    doc += label(doc, lx + 56, ty + 26, "PADI · SCUBA")
+    doc += label(doc, lx + 56, ty + 26, "PADI · scuba")
     doc += text(doc, lx + 56, ty + 47, "Open Water Diver", 18, "med")
     gx, gw, gy = lx + 18, lw - 36, ty + 100
     wave = "".join(f'{"M" if i == 0 else "L"}{gx + i*gw/48:.1f} {gy - 22 + 2.2*math.sin(i/48*math.pi*6):.1f}' for i in range(49))
@@ -605,11 +604,11 @@ def sec_lic(doc, y):
         tx = gx + gw * m / 18
         doc += f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="{gy+3}" y2="{gy+7}" stroke="{T["faint"]}"/>'
         doc += text(doc, tx, gy + 19, f"{m} m", 8.5, "mono", T["muted"], "middle" if 0 < m < 18 else ("start" if m == 0 else "end"))
-    doc += label(doc, gx, ty + th - 14, "DEPTH LIMIT 18 M · OPEN WATER")
+    doc += label(doc, gx, ty + th - 14, "Depth limit 18 m · open water")
     # Amateur radio
     doc += tile(rx, ty, rw, th)
     doc += icon("tabler:antenna", rx + 18, ty + 18, 26, T["accent"])
-    doc += label(doc, rx + 56, ty + 26, "AMATEUR RADIO · CALLSIGN")
+    doc += label(doc, rx + 56, ty + 26, "Amateur radio · callsign")
     doc += text(doc, rx + 56, ty + 50, CALLSIGN, 24, "display", ls=1.5)
     mx, my = rx + 18, ty + 97
     unit = 3.1
@@ -619,7 +618,7 @@ def sec_lic(doc, y):
             doc += rect(mx, my - 3, ln, 5, T["accent"], None, 2.5 if nature() else 0)
             mx += ln + unit
         mx += unit * 2.2
-    doc += label(doc, rx + 18, ty + th - 14, " ".join(NATO[c] for c in CALLSIGN))
+    doc += label(doc, rx + 18, ty + th - 14, " ".join(NATO[c].capitalize() for c in CALLSIGN))
     return h
 
 
@@ -649,10 +648,10 @@ def sec_act(doc, y, d):
     cell = pitch - 3
     grid_h = 7 * pitch
     h = int(HEAD + 64 + 32 + grid_h + 34 + PAD)
-    panel(doc, X0, y, IW, h, "06", "act", "LAST 365 DAYS")
+    panel(doc, X0, y, IW, h, "06", "act", "Last 365 days")
     top = y + HEAD
-    for (lab, val), (x, w) in zip([("CONTRIBUTIONS", f'{d["total"]:,}'), ("CURRENT STREAK", f"{cur} d"),
-                                   ("LONGEST STREAK", f"{longest} d"), ("ACTIVE DAYS", f"{active}")], cols(4, CX, CW)):
+    for (lab, val), (x, w) in zip([("Contributions", f'{d["total"]:,}'), ("Current streak", f"{cur} d"),
+                                   ("Longest streak", f"{longest} d"), ("Active days", f"{active}")], cols(4, CX, CW)):
         doc += tile(x, top, w, 64, accent=False)
         doc += text(doc, x + 16, top + 32, val, 22, "bold")
         doc += label(doc, x + 16, top + 50, lab)
@@ -666,8 +665,8 @@ def sec_act(doc, y, d):
     for j, (i, m) in enumerate(starts):
         nxt = starts[j + 1][0] if j + 1 < len(starts) else len(weeks)
         if nxt - i >= 3:
-            doc += label(doc, gx + i * pitch, gy - 9, date(2000, m, 1).strftime("%b").upper())
-    for r_, lab in ((1, "MON"), (3, "WED"), (5, "FRI")):
+            doc += label(doc, gx + i * pitch, gy - 9, date(2000, m, 1).strftime("%b"))
+    for r_, lab in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
         doc += label(doc, CX, gy + r_ * pitch + cell - 1.5, lab, T["faint"], size=8)
     mx = max(x["contributionCount"] for x in days) or 1
     rr = cell / 2 if nature() else 0
@@ -678,12 +677,12 @@ def sec_act(doc, y, d):
             row = date.fromisoformat(dd["date"]).isoweekday() % 7
             doc += rect(gx + i * pitch, gy + row * pitch, cell, cell, T["heat"][lv], None, f"{rr:.1f}")
     ly = gy + grid_h + 20
-    doc += label(doc, CX, ly, f'PEAK {best["contributionCount"]} ON {best["date"]}')
+    doc += label(doc, CX, ly, f'Peak {best["contributionCount"]} on {best["date"]}')
     lx = X1 - PAD - 5 * 14 - 34
-    doc += label(doc, lx - 8, ly, "LESS", anchor="end")
+    doc += label(doc, lx - 8, ly, "Less", anchor="end")
     for k, c in enumerate(T["heat"]):
         doc += rect(lx + k * 14, ly - 9, 10, 10, c, None, 5 if nature() else 0)
-    doc += label(doc, lx + 5 * 14 + 4, ly, "MORE")
+    doc += label(doc, lx + 5 * 14 + 4, ly, "More")
     return h
 
 
@@ -692,7 +691,7 @@ def sec_split(doc, y, d):
     h = HEAD + 12 + 22 + 6 * 26 + PAD - 6
     tot = sorted(d["langs"].items(), key=lambda kv: -kv[1])[:6]
     s = sum(v for _, v in tot) or 1
-    panel(doc, X0, y, pw, h, "07", "lang", "BY BYTES")
+    panel(doc, X0, y, pw, h, "07", "lang", "By bytes")
     lx, lw, by = X0 + PAD, pw - 2 * PAD, y + HEAD
     acc = 0
     for i, (name, v) in enumerate(tot):
@@ -708,11 +707,11 @@ def sec_split(doc, y, d):
         doc += rect(bx, ry - 6, bw * v / tot[0][1], 4, T["lang"][i], None, 2 if nature() else 0)
         doc += text(doc, lx + lw, ry, f"{100*v/s:.1f}%", 10.5, "mono", T["muted"], "end")
     px = X0 + pw + GAP
-    panel(doc, px, y, pw, h, "08", "about", f"SINCE {d['since']}")
+    panel(doc, px, y, pw, h, "08", "about", f"Since {d['since']}")
     kx, kw = px + PAD, pw - 2 * PAD
     for i, (k, v) in enumerate(PROFILE):
         ry = by + 14 + i * 31.6
-        doc += label(doc, kx, ry, k.upper(), T["accent"])
+        doc += label(doc, kx, ry, k.capitalize(), T["accent"])
         doc += text(doc, kx + 78, ry, v, 12.5, "med")
         doc += (f'<line x1="{kx}" x2="{kx+kw}" y1="{ry+10.5}" y2="{ry+10.5}" stroke="{T["line"]}" '
                 f'stroke-dasharray="2 3"/>')
@@ -728,7 +727,7 @@ def dashboard(d):
         y += fn(y) + GAP
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     doc += f'<circle cx="{X0+4}" cy="{y+5}" r="3" fill="{T["accent2"]}"/>'
-    doc += label(doc, X0 + 14, y + 8.5, f"AUTO-SYNCED DAILY · LAST RUN {stamp}")
+    doc += label(doc, X0 + 14, y + 8.5, f"Auto-synced daily · last run {stamp}")
     doc += label(doc, X1, y + 8.5, f"github.com/{USER}", T["faint"], "end")
     return doc.render(W, y + 14, f"{USER} profile dashboard")
 
@@ -797,7 +796,7 @@ def social_tile(key, name, handle):
         doc += rect(x0 + .5, .5, w0 - 1, h - 1, T["card"], T["line"])
         doc += brackets(x0, 0, w0, h, T["accent"], 8, 1.5)
     doc += icon(key, x0 + 16, 19, 22)
-    doc += label(doc, x0 + 50, 26, name.upper())
+    doc += label(doc, x0 + 50, 26, name)
     doc += text(doc, x0 + 50, 43, handle, 11, "med")
     doc += icon("ph:arrow-up-right-bold", x0 + w0 - 22, 9, 12, T["faint"])
     return doc.render(w, h, f"{name} {handle}")
