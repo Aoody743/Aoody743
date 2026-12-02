@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/hero.svg" width="100%" alt="Hi, I'm Aoody" />
+<img src="assets/hero-tech.svg" width="100%" alt="743 World Profile. Inspire Endless." />
 
-<a href="https://x.com/AoodyConcorde"><img src="assets/social-x.svg" width="20%" alt="X" /></a><a href="https://youtube.com/@AoodyConcorde"><img src="assets/social-youtube.svg" width="20%" alt="YouTube" /></a><a href="https://aoodyconcorde.com"><img src="assets/social-web.svg" width="20%" alt="Website" /></a><a href="https://github.com/Aoody743"><img src="assets/social-github.svg" width="20%" alt="GitHub" /></a><a href="mailto:andyxecm@gmail.com"><img src="assets/social-mail.svg" width="20%" alt="Mail" /></a>
+<a href="https://x.com/AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-x-tech-dark.svg" /><img src="assets/social-x-tech-light.svg" width="20%" alt="X" /></picture></a><a href="https://youtube.com/@AoodyConcorde"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-youtube-tech-dark.svg" /><img src="assets/social-youtube-tech-light.svg" width="20%" alt="YouTube" /></picture></a><a href="https://aoodyconcor.de"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-web-tech-dark.svg" /><img src="assets/social-web-tech-light.svg" width="20%" alt="Website" /></picture></a><a href="https://github.com/Aoody743"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-tech-dark.svg" /><img src="assets/social-github-tech-light.svg" width="20%" alt="GitHub" /></picture></a><a href="mailto:743@743.world"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-mail-tech-dark.svg" /><img src="assets/social-mail-tech-light.svg" width="20%" alt="Mail" /></picture></a>
 
-<img src="assets/dashboard.svg" width="100%" alt="Stats, tech stack, AI subscriptions, hardware, activity, languages and profile" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-tech-dark.svg" /><img src="assets/dashboard-tech-light.svg" width="100%" alt="Stats, tech stack, AI subscriptions, hardware, licenses, activity, languages and profile" /></picture>
 
 </div>
 
