@@ -1,4 +1,19 @@
 <div align="center">
+
+<img src="assets/hero.svg" width="100%" alt="Hi, I'm Aoody" />
+
+<a href="https://x.com/AoodyConcorde"><img src="assets/social-x.svg" width="20%" alt="X" /></a><a href="https://youtube.com/@AoodyConcorde"><img src="assets/social-youtube.svg" width="20%" alt="YouTube" /></a><a href="https://aoodyconcorde.com"><img src="assets/social-web.svg" width="20%" alt="Website" /></a><a href="https://github.com/Aoody743"><img src="assets/social-github.svg" width="20%" alt="GitHub" /></a><a href="mailto:andyxecm@gmail.com"><img src="assets/social-mail.svg" width="20%" alt="Mail" /></a>
+
+<img src="assets/dashboard.svg" width="100%" alt="Stats, tech stack, AI subscriptions, hardware, activity, languages and profile" />
+
+</div>
+
+<details>
+<summary><b>Archive · original profile (v1)</b></summary>
+
+<br />
+
+<div align="center">
   <img height="500" src="https://www.743.world/stuff/background.jpg"  />
 </div>
 
@@ -80,3 +95,6 @@
 </div>
   <img src="https://github-contributor-stats.vercel.app/api?username=Aoody743&amp;limit=5&amp;theme=swift&amp;combine_all_yearly_contributions=true" alt="">
 
+
+
+</details>
