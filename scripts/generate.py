@@ -54,8 +54,6 @@ THEMES = {
 }
 T = THEMES["tech-light"]
 
-DISPLAY_GRADE = "S+"   # cosmetic, shown as-is
-
 # ---- content -----------------------------------------------------------------------
 STACK = [
     ("simple-icons:python", "Python"), ("simple-icons:swift", "Swift"), ("simple-icons:cplusplus", "C++"),
@@ -112,7 +110,7 @@ query($login:String!){ user(login:$login){
   createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount}
   repositories(ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,first:100){
     totalCount nodes{ stargazerCount languages(first:6,orderBy:{field:SIZE,direction:DESC}){ edges{size node{name}} } } }
-  contributionsCollection{ totalCommitContributions
+  contributionsCollection{ totalCommitContributions totalPullRequestReviewContributions
     contributionCalendar{ totalContributions weeks{ contributionDays{ date contributionCount } } } }
 }}"""
 
@@ -132,10 +130,95 @@ def fetch():
         for e in r["languages"]["edges"]:
             langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
     return {"commits": cc["totalCommitContributions"], "prs": u["pullRequests"]["totalCount"],
-            "issues": u["issues"]["totalCount"], "stars": sum(r["stargazerCount"] for r in repos),
+            "issues": u["issues"]["totalCount"],
+            "reviews": cc["totalPullRequestReviewContributions"],
+            "stars": sum(r["stargazerCount"] for r in repos),
             "followers": u["followers"]["totalCount"], "repos": u["repositories"]["totalCount"],
             "total": cc["contributionCalendar"]["totalContributions"],
             "weeks": cc["contributionCalendar"]["weeks"], "langs": langs, "since": u["createdAt"][:4]}
+
+
+# ---- profile grade -----------------------------------------------------------------------
+# Letter grade from the stats fetch() already returns. Same integers always
+# produce the same letter. Nothing here is pinned to S, A+, or any other mark.
+#
+# Each input is scored with a saturating CDF at value/median, then combined as a
+# weighted mean. score is that mean times 100 (higher is better, in [0, 100)).
+# percentile is 100 - score (lower is better). The letter is the first row whose
+# cutoff is greater than or equal to the percentile:
+#
+#   percentile <=  1     S     (score >= 99)
+#   percentile <= 12.5   A+    (score >= 87.5)
+#   percentile <= 25     A     (score >= 75)
+#   percentile <= 37.5   A-    (score >= 62.5)
+#   percentile <= 50     B+    (score >= 50)
+#   percentile <= 62.5   B     (score >= 37.5)
+#   percentile <= 75     B-    (score >= 25)
+#   percentile <= 87.5   C+    (score >= 12.5)
+#   otherwise            C
+#
+# Inputs, windows, medians, weights, and curves:
+#   commits    past year (totalCommitContributions)            median 250  weight 2  exponential
+#   prs        all-time pull requests                          median  50  weight 3  exponential
+#   issues     all-time issues                                 median  25  weight 1  exponential
+#   reviews    past year (totalPullRequestReviewContributions) median   2  weight 1  exponential
+#   stars      sum of stars on public non-fork repos           median  50  weight 4  log-normal
+#   followers  all-time followers                              median  10  weight 1  log-normal
+#
+# exponential CDF: 1 - 2**(-x). log-normal CDF: x / (1 + x). Both are 0.5 at the
+# median (x = 1), so every input exactly at its median scores 50.0 and grades B+.
+# All zeros score 0 and grade C. Public repos are drawn on the card and are not
+# an input. Weights and cutoffs match the published github-readme-stats rank
+# (anuraghazra/github-readme-stats, calculateRank) so these letters mean the
+# same thing; the circle is filled to score/100, which is 100 minus the percentile.
+
+def _exp_cdf(x):
+    return 1 - 2 ** -x
+
+
+def _lognorm_cdf(x):
+    return x / (1 + x)
+
+
+_GRADE_INPUTS = (
+    ("commits", 250, 2, _exp_cdf),
+    ("prs", 50, 3, _exp_cdf),
+    ("issues", 25, 1, _exp_cdf),
+    ("reviews", 2, 1, _exp_cdf),
+    ("stars", 50, 4, _lognorm_cdf),
+    ("followers", 10, 1, _lognorm_cdf),
+)
+_GRADE_CUTOFFS = (1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100)
+_GRADE_LETTERS = ("S", "A+", "A", "A-", "B+", "B", "B-", "C+", "C")
+
+
+def profile_grade(stats):
+    """Letter, score, and percentile for one stats dict. See the block above."""
+    total_w = sum(weight for _, _, weight, _ in _GRADE_INPUTS)
+    acc = 0.0
+    for key, median, weight, cdf in _GRADE_INPUTS:
+        acc += weight * cdf(stats[key] / median)
+    score = 100 * acc / total_w
+    percentile = 100 - score
+    letter = _GRADE_LETTERS[-1]
+    for cutoff, level in zip(_GRADE_CUTOFFS, _GRADE_LETTERS):
+        if percentile <= cutoff:
+            letter = level
+            break
+    return {"grade": letter, "score": score, "percentile": percentile}
+
+
+def _check_grade_scale():
+    """Lock the documented anchors so a later edit cannot silently move the scale."""
+    medians = {"commits": 250, "prs": 50, "issues": 25, "reviews": 2, "stars": 50, "followers": 10}
+    mid = profile_grade(medians)
+    assert mid["grade"] == "B+" and abs(mid["score"] - 50) < 1e-9, mid
+    empty = profile_grade({k: 0 for k in medians})
+    assert empty["grade"] == "C" and empty["score"] == 0, empty
+    # The log-normal curve saturates slowly, so S (percentile <= 1) needs every
+    # input well past its median. It is reachable; it is not a constant.
+    topped = profile_grade({k: median * 80 for k, median, _, _ in _GRADE_INPUTS})
+    assert topped["grade"] == "S" and topped["percentile"] <= 1, topped
 
 
 # ---- NeoX glyph outlines ---------------------------------------------------------------
@@ -478,15 +561,16 @@ def sec_stats(doc, y, d):
     circ = 2 * math.pi * r
     doc += f'<circle cx="{gx}" cy="{gy}" r="{r}" fill="none" stroke="{T["line"]}" stroke-width="6"/>'
     cap = ' stroke-linecap="round"' if nature() else ""
+    frac = d["score"] / 100
     doc += (f'<circle cx="{gx}" cy="{gy}" r="{r}" fill="none" stroke="{T["accent"]}" stroke-width="6"{cap} '
-            f'stroke-dasharray="{circ*.97:.1f} {circ:.1f}" transform="rotate(-90 {gx} {gy})"/>')
+            f'stroke-dasharray="{circ*frac:.1f} {circ:.1f}" transform="rotate(-90 {gx} {gy})"/>')
     if not nature():
         for k in range(24):
             a = k / 24 * 2 * math.pi
             doc += (f'<line x1="{gx+(r+8)*math.cos(a):.1f}" y1="{gy+(r+8)*math.sin(a):.1f}" '
                     f'x2="{gx+(r+11)*math.cos(a):.1f}" y2="{gy+(r+11)*math.sin(a):.1f}" stroke="{T["faint"]}"/>')
-    doc += text(doc, gx, gy + 12, DISPLAY_GRADE, 34, "display", anchor="middle")
-    doc += label(doc, gx, top + 146, "Rank · top 1%", anchor="middle")
+    doc += text(doc, gx, gy + 12, d["grade"], 34, "display", anchor="middle")
+    doc += label(doc, gx, top + 146, f"Score · {d['score']:.1f}", anchor="middle")
     mx, mw = CX + rw + 8, CW - rw - 8
     items = [("Commits · 1Y", d["commits"]), ("Pull requests", d["prs"]), ("Stars earned", d["stars"]),
              ("Public repos", d["repos"]), ("Followers", d["followers"]), ("Issues", d["issues"])]
@@ -751,7 +835,7 @@ def dashboard(d):
     doc += f'<circle cx="{X0+4}" cy="{y+5}" r="3" fill="{T["accent2"]}"/>'
     doc += label(doc, X0 + 14, y + 8.5, f"Auto-synced daily · last run {stamp}")
     doc += label(doc, X1, y + 8.5, f"github.com/{USER}", T["faint"], "end")
-    return doc.render(W, y + 14, f"{USER} profile dashboard")
+    return doc.render(W, y + 14, f"{USER} profile dashboard, grade {d['grade']}")
 
 
 def hero():
@@ -834,9 +918,11 @@ def write(name, body):
 
 def main():
     global GLY, T
+    _check_grade_scale()
     os.makedirs(SRC, exist_ok=True)
     GLY = load_glyphs()
     d = fetch()
+    d.update(profile_grade(d))
     for name, theme in THEMES.items():
         if FAMILY != "all" and theme["family"] != FAMILY:
             continue
@@ -849,7 +935,8 @@ def main():
             write(f"social-{slug}-{name}.svg", social_tile(key, label_, handle))
     with open(ICON_CACHE, "w") as f:
         json.dump(_icons, f, indent=0, sort_keys=True)
-    print("ok", FAMILY, {k: d[k] for k in ("commits", "stars", "total")})
+    print("ok", FAMILY, {k: d[k] for k in ("commits", "prs", "issues", "reviews", "stars", "followers", "repos")},
+          "grade", d["grade"], f"score {d['score']:.2f}", f"percentile {d['percentile']:.2f}")
 
 
 # Usage note: `python3 scripts/generate.py` builds both styles; PROFILE_FAMILY=tech limits it to one.
