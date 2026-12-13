@@ -66,13 +66,6 @@ STACK = [
     ("lobe:antigravity", "Antigravity"), ("lobe:muse", "Muse"), ("knock:thesvg-color:typora", "Typora"),
     ("mdi:minecraft", "Minecraft"), ("simple-icons:cloudflare", "Cloudflare"),
 ]
-AI = [
-    ("lobe:openai", "ChatGPT", "OpenAI", ["PLUS"]),
-    ("lobe:claude", "Claude", "Anthropic", ["PRO", "~INDIRECT"]),
-    ("simple-icons:googlegemini", "Google AI", "Google", ["PRO", "~PAID"]),
-    ("lobe:grok", "Grok", "SpaceXAI", ["PREMIUM"]),
-    ("lobe:kiro", "Kiro", "AWS", ["PRO"]),
-]
 DEVICES = [
     ("macbook", "simple-icons:apple", "MacBook Pro", "M1 Max · 16-inch", "Laptop"),
     ("ipad", "simple-icons:apple", "iPad Air", "M3 · 11-inch", "Tablet"),
@@ -82,7 +75,7 @@ DEVICES = [
     ("camera", "simple-icons:nikon", "Nikon Zf", "Full-frame mirrorless", "Camera"),
 ]
 PROFILE = [
-    ("alias", "Aoody · AoodyConcorde"), ("role", "High school student, designer"), ("based", "China · UTC+8"),
+    ("alias", "Aoody · AoodyConcorde"), ("role", "High school student, designer"), ("building", "In the open"),
     ("builds", "Something new"), ("locate", "Underwater"), ("motto", "Inspire endless"),
 ]
 CALLSIGN = "BG7OWW"
@@ -96,7 +89,6 @@ SOCIAL = [
 SECTIONS = {  # id: (tech title, nature title, nature icon)
     "stats": ("SYS.STATS", "Stats", "ph:chart-line-up"),
     "stack": ("TECH.STACK", "Toolkit", "ph:wrench"),
-    "ai": ("AI.SUBSCRIPTIONS", "AI companions", "ph:sparkle"),
     "gear": ("HARDWARE", "Everyday gear", "ph:backpack"),
     "lic": ("LICENSES", "Licenses", "ph:waves"),
     "act": ("ACTIVITY", "Activity", "ph:plant"),
@@ -531,25 +523,6 @@ def label(doc, x, y, s, fill=None, anchor="start", size=9.5):
     return text(doc, x, y, s.upper(), size, "mono", fill or T["muted"], anchor, ls=.5)
 
 
-def chip(doc, x, y, s, solid=True):
-    size = 9
-    if nature():
-        tw = measure(s.capitalize(), 10, "med")
-        w = tw + 16
-        if solid:
-            o = rect(x, y, w, 20, T["accent"], None, 10) + text(doc, x + w / 2, y + 13.8, s.capitalize(), 10, "med", T["on"], "middle")
-        else:
-            o = rect(x + .5, y + .5, w - 1, 19, "none", T["faint"], 9.5) + text(doc, x + w / 2, y + 13.8, s.capitalize(), 10, "med", T["muted"], "middle")
-        return o, w
-    tw = measure(s, size, "mono", .9)
-    w = tw + 12
-    if solid:
-        o = rect(x, y, w, 18, T["accent"]) + text(doc, x + 6, y + 12.4, s, size, "mono", T["on"], ls=.9)
-    else:
-        o = rect(x + .5, y + .5, w - 1, 17, "none", T["faint"]) + text(doc, x + 6, y + 12.4, s, size, "mono", T["muted"], ls=.9)
-    return o, w
-
-
 # ---- sections -----------------------------------------------------------------------------------
 def sec_stats(doc, y, d):
     h = HEAD + 160 + PAD
@@ -598,29 +571,10 @@ def sec_stack(doc, y):
     return h
 
 
-def sec_ai(doc, y):
-    th = 136
-    h = HEAD + th + PAD
-    panel(doc, X0, y, IW, h, "03", "ai", f"{len(AI)} active")
-    for (key, name, vendor, chips), (x, w) in zip(AI, cols(len(AI), CX, CW)):
-        ty = y + HEAD
-        doc += tile(x, ty, w, th)
-        doc += icon(key, x + 18, ty + 18, 30)
-        doc += f'<circle cx="{x+w-18:.1f}" cy="{ty+21}" r="3" fill="{T["accent2"]}"/>'
-        doc += text(doc, x + 18, ty + 76, name, 16, "med")
-        doc += label(doc, x + 18, ty + 92, vendor)
-        cx_ = x + 18
-        for c in chips:
-            o, cw_ = chip(doc, cx_, ty + th - 32, c.lstrip("~"), solid=not c.startswith("~"))
-            doc += o
-            cx_ += cw_ + 5
-    return h
-
-
 def sec_gear(doc, y):
     th = 112
     h = HEAD + 2 * th + 8 + PAD
-    panel(doc, X0, y, IW, h, "04", "gear", f"{len(DEVICES)} devices")
+    panel(doc, X0, y, IW, h, "03", "gear", f"{len(DEVICES)} devices")
     for i, (art, brand, name, spec, kind) in enumerate(DEVICES):
         x, w = cols(3, CX, CW)[i % 3]
         ty = y + HEAD + (i // 3) * (th + 8)
@@ -656,7 +610,7 @@ def clip_tile(doc, x, y, w, h):
 def sec_lic(doc, y):
     th = 156
     h = HEAD + th + PAD
-    panel(doc, X0, y, IW, h, "05", "lic", "2 issued")
+    panel(doc, X0, y, IW, h, "04", "lic", "2 issued")
     (lx, lw), (rx, rw) = cols(2, CX, CW, 8)
     ty = y + HEAD
     sea, acc = T["accent2"], T["accent"]
@@ -754,7 +708,7 @@ def sec_act(doc, y, d):
     cell = pitch - 3
     grid_h = 7 * pitch
     h = int(HEAD + 64 + 32 + grid_h + 34 + PAD)
-    panel(doc, X0, y, IW, h, "06", "act", "Last 365 days")
+    panel(doc, X0, y, IW, h, "05", "act", "Last 365 days")
     top = y + HEAD
     for (lab, val), (x, w) in zip([("Contributions", f'{d["total"]:,}'), ("Current streak", f"{cur} d"),
                                    ("Longest streak", f"{longest} d"), ("Active days", f"{active}")], cols(4, CX, CW)):
@@ -797,7 +751,7 @@ def sec_split(doc, y, d):
     h = HEAD + 12 + 22 + 6 * 26 + PAD - 6
     tot = sorted(d["langs"].items(), key=lambda kv: -kv[1])[:6]
     s = sum(v for _, v in tot) or 1
-    panel(doc, X0, y, pw, h, "07", "lang", "By bytes")
+    panel(doc, X0, y, pw, h, "06", "lang", "By bytes")
     lx, lw, by = X0 + PAD, pw - 2 * PAD, y + HEAD
     acc = 0
     for i, (name, v) in enumerate(tot):
@@ -813,7 +767,7 @@ def sec_split(doc, y, d):
         doc += rect(bx, ry - 6, bw * v / tot[0][1], 4, T["lang"][i], None, 2 if nature() else 0)
         doc += text(doc, lx + lw, ry, f"{100*v/s:.1f}%", 10.5, "mono", T["muted"], "end")
     px = X0 + pw + GAP
-    panel(doc, px, y, pw, h, "08", "about", f"Since {d['since']}")
+    panel(doc, px, y, pw, h, "07", "about", f"Since {d['since']}")
     kx, kw = px + PAD, pw - 2 * PAD
     for i, (k, v) in enumerate(PROFILE):
         ry = by + 14 + i * 31.6
@@ -827,7 +781,7 @@ def sec_split(doc, y, d):
 def dashboard(d):
     doc, y = Doc(), 0
     _clip[0] = 0
-    for fn in (lambda y: sec_stats(doc, y, d), lambda y: sec_stack(doc, y), lambda y: sec_ai(doc, y),
+    for fn in (lambda y: sec_stats(doc, y, d), lambda y: sec_stack(doc, y),
                lambda y: sec_gear(doc, y), lambda y: sec_lic(doc, y), lambda y: sec_act(doc, y, d),
                lambda y: sec_split(doc, y, d)):
         y += fn(y) + GAP
@@ -881,7 +835,7 @@ def hero():
     cur = "#2DD4EE" if not nature() else "#9BE3B0"
     doc += (f'<rect x="{X0+26+tw+8:.1f}" y="146" width="26" height="5" fill="{cur}">'
             '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.1s" repeatCount="indefinite"/></rect>')
-    meta = [("BASED IN", "China"), ("BUILDS", "Something new"), ("LOCATE", "Underwater")]
+    meta = [("BUILDING", "In the open"), ("BUILDS", "Something new"), ("LOCATE", "Underwater")]
     sx, sw = X0 + 28, (IW - 56) / 3
     doc += f'<line x1="{sx}" x2="{X1-28}" y1="206.5" y2="206.5" stroke="#FFFFFF" stroke-opacity=".25"/>'
     for i, (k, v) in enumerate(meta):
